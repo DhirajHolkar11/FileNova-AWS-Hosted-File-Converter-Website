@@ -1,0 +1,141 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - Private S3 frontend hosting and CloudFront distribution
+
+Resources:
+
+  # Private S3 bucket for frontend files
+  FileNovaFrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      Tags:
+        - Key: Name
+          Value: FileNova-Frontend-Bucket
+
+  # CloudFront Origin Access Control
+  FileNovaOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: FileNova-S3-OAC
+        Description: Access control for FileNova frontend S3 bucket
+        SigningBehavior: always
+        SigningProtocol: sigv4
+        OriginAccessControlOriginType: s3
+
+  # CloudFront distribution
+  FileNovaCloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: FileNova frontend and backend distribution
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200
+
+        Origins:
+          - Id: FileNovaS3Origin
+            DomainName: !GetAtt FileNovaFrontendBucket.RegionalDomainName
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+            OriginAccessControlId: !Ref FileNovaOriginAccessControl
+
+          - Id: FileNovaALBOrigin
+            DomainName: filenova-alb-1597376573.ap-south-1.elb.amazonaws.com
+            CustomOriginConfig:
+              HTTPPort: 80
+              HTTPSPort: 443
+              OriginProtocolPolicy: http-only
+              OriginSSLProtocols:
+                - TLSv1.2
+
+        DefaultCacheBehavior:
+          TargetOriginId: FileNovaS3Origin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          ForwardedValues:
+            QueryString: false
+
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: FileNovaALBOrigin
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods:
+              - GET
+              - HEAD
+              - OPTIONS
+              - PUT
+              - POST
+              - PATCH
+              - DELETE
+            CachedMethods:
+              - GET
+              - HEAD
+            Compress: true
+            MinTTL: 0
+            DefaultTTL: 0
+            MaxTTL: 0
+            ForwardedValues:
+              QueryString: true
+              Cookies:
+                Forward: all
+              Headers:
+                - '*'
+
+        Restrictions:
+          GeoRestriction:
+            RestrictionType: none
+
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+
+  # Allow CloudFront to read the private frontend bucket
+  FileNovaFrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FileNovaFrontendBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontReadAccess
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action:
+              - s3:GetObject
+            Resource: !Sub '${FileNovaFrontendBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub
+                  - 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}'
+                  - DistributionId: !Ref FileNovaCloudFrontDistribution
+
+Outputs:
+
+  FrontendBucketName:
+    Description: S3 bucket for FileNova frontend files
+    Value: !Ref FileNovaFrontendBucket
+
+  CloudFrontDistributionId:
+    Description: FileNova CloudFront distribution ID
+    Value: !Ref FileNovaCloudFrontDistribution
+
+  CloudFrontDomainName:
+    Description: Public FileNova website URL
+    Value: !GetAtt FileNovaCloudFrontDistribution.DomainName

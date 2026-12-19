@@ -1,0 +1,60 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - Security groups for the Application Load Balancer and backend
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: ID of the FileNova VPC
+
+  BackendPort:
+    Type: Number
+    Default: 3000
+    Description: Port on which the Node.js backend listens
+
+Resources:
+
+  # Security group for the Application Load Balancer
+  FileNovaALBSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow public HTTP traffic to the FileNova load balancer
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - Description: Allow HTTP traffic from the internet
+          IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Name
+          Value: FileNova-ALB-SecurityGroup
+
+  # Security group for the Node.js backend
+  FileNovaBackendSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow backend traffic only from the FileNova load balancer
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - Description: Allow traffic from the ALB to the Node.js backend
+          IpProtocol: tcp
+          FromPort: !Ref BackendPort
+          ToPort: !Ref BackendPort
+          SourceSecurityGroupId: !GetAtt FileNovaALBSecurityGroup.GroupId
+      Tags:
+        - Key: Name
+          Value: FileNova-Backend-SecurityGroup
+
+Outputs:
+  ALBSecurityGroupId:
+    Description: Security group ID for the Application Load Balancer
+    Value: !GetAtt FileNovaALBSecurityGroup.GroupId
+    Export:
+      Name: FileNova-ALBSecurityGroupId
+
+  BackendSecurityGroupId:
+    Description: Security group ID for the backend
+    Value: !GetAtt FileNovaBackendSecurityGroup.GroupId
+    Export:
+      Name: FileNova-BackendSecurityGroupId

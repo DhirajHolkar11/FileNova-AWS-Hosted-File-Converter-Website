@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FileNova - Word to PDF Converter</title>
+    <meta
+        name="description"
+        content="Convert Word documents to PDF easily with FileNova."
+    >
+
+    <link rel="stylesheet" href="./css/index.css">
+    <script src="./js/index.js" defer></script>
+</head>
+
+<body>
+    <header class="navbar">
+        <a href="#" class="brand" aria-label="FileNova home">
+            <span class="brand-icon">F</span>
+            <span>FileNova</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="#converter">Word to PDF</a>
+            <a href="#how-it-works">How it works</a>
+        </nav>
+
+        <span class="secure-label">
+            <span class="secure-dot"></span>
+            Simple. Fast. Secure.
+        </span>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="eyebrow">
+                <span class="eyebrow-icon">✦</span>
+                YOUR FILES, SIMPLIFIED
+            </div>
+
+            <h1>
+                Documents made<br>
+                <span>simpler.</span>
+            </h1>
+
+            <p class="hero-description">
+                Convert your Word documents to PDF in just a few clicks.
+                No complicated steps. Just upload and convert.
+            </p>
+
+            <div class="converter-card" id="converter">
+                <div class="card-heading">
+                    <div class="word-icon" aria-hidden="true">
+                        <span>W</span>
+                    </div>
+
+                    <div class="card-heading-text">
+                        <h2>Word to PDF</h2>
+                        <p>Convert DOC and DOCX files to PDF</p>
+                    </div>
+
+                    <span class="format-badge">DOC → PDF</span>
+                </div>
+
+                <div
+                    class="upload-area"
+                    id="uploadArea"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Choose a Word document or drag and drop it here"
+                >
+                    <div class="upload-icon" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" fill="none">
+                            <path
+                                d="M24 31V9m0 0L15 18m9-9 9 9"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                            <path
+                                d="M10 29v9a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-9"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </div>
+
+                    <h3>Drop your Word file here</h3>
+
+                    <p class="upload-description">
+                        or click below to browse your computer
+                    </p>
+
+                    <button
+                        type="button"
+                        class="browse-button"
+                        id="browseButton"
+                    >
+                        Choose Word document
+                    </button>
+
+                    <p class="file-requirements">
+                        DOC or DOCX · Maximum 20 MB
+                    </p>
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept=".docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        hidden
+                    >
+                </div>
+
+                <div
+                    class="selected-file"
+                    id="selectedFile"
+                    aria-live="polite"
+                    hidden
+                >
+                    <div class="document-icon" aria-hidden="true">DOC</div>
+
+                    <div class="file-details">
+                        <p class="file-name" id="fileName"></p>
+                        <p class="file-size" id="fileSize"></p>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="remove-button"
+                        id="removeButton"
+                        aria-label="Remove selected file"
+                        title="Remove file"
+                    >
+                        &times;
+                    </button>
+                </div>
+
+                <p
+                    class="status-message"
+                    id="statusMessage"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <button
+                    type="button"
+                    class="convert-button"
+                    id="convertButton"
+                    disabled
+                >
+                    Convert to PDF
+                    <span aria-hidden="true">→</span>
+                </button>
+
+                <p class="privacy-note">
+                    <span aria-hidden="true">🔒</span>
+                    Your document stays on your device until conversion
+                    is connected.
+                </p>
+            </div>
+
+            <div class="benefits">
+                <div class="benefit">
+                    <span class="benefit-check">✓</span>
+                    Easy to use
+                </div>
+
+                <div class="benefit">
+                    <span class="benefit-check">✓</span>
+                    No account required
+                </div>
+
+                <div class="benefit">
+                    <span class="benefit-check">✓</span>
+                    Clean and simple
+                </div>
+            </div>
+        </section>
+
+        <section class="how-it-works" id="how-it-works">
+            <div class="section-eyebrow">THREE SIMPLE STEPS</div>
+
+            <h2>From Word to PDF, effortlessly.</h2>
+
+            <p class="section-description">
+                A straightforward process without unnecessary complexity.
+            </p>
+
+            <div class="steps">
+                <article class="step-card">
+                    <div class="step-number">01</div>
+                    <h3>Upload your file</h3>
+                    <p>Select a DOC or DOCX document from your device.</p>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-number">02</div>
+                    <h3>Convert to PDF</h3>
+                    <p>Let the converter transform your document.</p>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-number">03</div>
+                    <h3>Download your PDF</h3>
+                    <p>Get your converted document ready to use.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <a href="#" class="brand footer-brand">
+            <span class="brand-icon">F</span>
+            <span>FileNova</span>
+        </a>
+
+        <p>Making file conversion simpler.</p>
+
+        <p class="copyright">
+            &copy; <span id="currentYear"></span> FileNova
+        </p>
+    </footer>
+</body>
+</html>

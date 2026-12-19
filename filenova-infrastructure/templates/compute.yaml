@@ -1,0 +1,117 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - ECS Fargate backend and CloudWatch logging
+
+Resources:
+
+  # CloudWatch log group for backend container logs
+  FileNovaLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /ecs/filenova-backend
+      RetentionInDays: 7
+
+  # ECS cluster
+  FileNovaECSCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: filenova-cluster
+      Tags:
+        - Key: Name
+          Value: FileNova-ECS-Cluster
+
+  # ECS task definition
+  FileNovaTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: filenova-backend
+      Cpu: '256'
+      Memory: '512'
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+
+      RuntimePlatform:
+        CpuArchitecture: X86_64
+        OperatingSystemFamily: LINUX
+
+      ExecutionRoleArn: !ImportValue FileNova-ECSTaskExecutionRoleArn
+
+      ContainerDefinitions:
+        - Name: filenova-backend
+          Image: 274703560582.dkr.ecr.ap-south-1.amazonaws.com/filenova-backend:v1
+          Essential: true
+
+          PortMappings:
+            - ContainerPort: 3000
+              Protocol: tcp
+
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref FileNovaLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: filenova
+
+      Tags:
+        - Key: Name
+          Value: FileNova-Backend-TaskDefinition
+
+  # ECS Fargate service
+  FileNovaECSService:
+    Type: AWS::ECS::Service
+    Properties:
+      ServiceName: filenova-backend-service
+      Cluster: !Ref FileNovaECSCluster
+      TaskDefinition: !Ref FileNovaTaskDefinition
+
+      LaunchType: FARGATE
+      PlatformVersion: LATEST
+      DesiredCount: 1
+
+      HealthCheckGracePeriodSeconds: 90
+
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 100
+        MaximumPercent: 200
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: ENABLED
+          Subnets:
+            - !ImportValue FileNova-PublicSubnet1Id
+            - !ImportValue FileNova-PublicSubnet2Id
+          SecurityGroups:
+            - !ImportValue FileNova-BackendSecurityGroupId
+
+      LoadBalancers:
+        - ContainerName: filenova-backend
+          ContainerPort: 3000
+          TargetGroupArn: !ImportValue FileNova-TargetGroupArn
+
+      EnableECSManagedTags: true
+
+      Tags:
+        - Key: Name
+          Value: FileNova-Backend-Service
+
+Outputs:
+
+  ECSClusterName:
+    Description: Name of the FileNova ECS cluster
+    Value: !Ref FileNovaECSCluster
+
+  ECSServiceName:
+    Description: Name of the FileNova ECS service
+    Value: !GetAtt FileNovaECSService.Name
+
+  TaskDefinitionArn:
+    Description: ARN of the FileNova task definition
+    Value: !Ref FileNovaTaskDefinition
+
+  LogGroupName:
+    Description: CloudWatch log group for backend logs
+    Value: !Ref FileNovaLogGroup

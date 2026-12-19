@@ -1,0 +1,39 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - IAM role for ECS task execution
+
+Resources:
+
+  # IAM role assumed by ECS tasks
+  FileNovaECSTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: FileNova-ECSTaskExecutionRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ecs-tasks.amazonaws.com
+            Action:
+              - sts:AssumeRole
+
+      # Permissions required by ECS to pull images and publish logs
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
+      Tags:
+        - Key: Name
+          Value: FileNova-ECSTaskExecutionRole
+
+Outputs:
+  ECSTaskExecutionRoleArn:
+    Description: ARN of the ECS task execution role
+    Value: !GetAtt FileNovaECSTaskExecutionRole.Arn
+    Export:
+      Name: FileNova-ECSTaskExecutionRoleArn
+
+  ECSTaskExecutionRoleName:
+    Description: Name of the ECS task execution role
+    Value: !Ref FileNovaECSTaskExecutionRole

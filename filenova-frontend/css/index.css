@@ -1,0 +1,744 @@
+
+/* =========================
+   1. Global styles
+========================= */
+
+:root {
+    --primary: #5145e5;
+    --primary-dark: #4035c5;
+    --primary-light: #f0efff;
+    --text: #19213a;
+    --muted: #727b91;
+    --border: #e5e8f0;
+    --background: #f8f9fd;
+    --white: #ffffff;
+    --success: #16835e;
+    --radius: 18px;
+    --shadow: 0 18px 55px rgba(30, 40, 90, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+}
+
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: var(--background);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+.upload-area:focus-visible {
+    outline: 3px solid rgba(81, 69, 229, 0.35);
+    outline-offset: 4px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* =========================
+   2. Navigation
+========================= */
+
+.navbar {
+    width: 100%;
+    min-height: 76px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    background: var(--white);
+    border-bottom: 1px solid #eceef5;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    white-space: nowrap;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    color: var(--white);
+    background: linear-gradient(140deg, #7165ff, #4639ce);
+    border-radius: 11px;
+    font-size: 21px;
+    font-weight: 800;
+    box-shadow: 0 5px 12px rgba(81, 69, 229, 0.2);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    color: #586078;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-links a {
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.secure-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #626b80;
+}
+
+.secure-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #24ad7c;
+}
+
+
+/* =========================
+   3. Hero section
+========================= */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 66px 20px 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(115, 102, 255, 0.11),
+            transparent 55%
+        ),
+        var(--background);
+}
+
+.eyebrow,
+.section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.eyebrow {
+    padding: 7px 13px;
+    background: #eeecff;
+    border: 1px solid #e0ddff;
+    border-radius: 30px;
+}
+
+.eyebrow-icon {
+    font-size: 15px;
+}
+
+.hero h1 {
+    margin-top: 20px;
+    font-size: clamp(42px, 5.5vw, 66px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -3px;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero-description {
+    max-width: 500px;
+    margin-top: 17px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+
+/* =========================
+   4. Converter card
+========================= */
+
+.converter-card {
+    width: min(100%, 550px);
+    margin-top: 35px;
+    padding: 26px;
+    text-align: left;
+    background: var(--white);
+    border: 1px solid #e9eaf3;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 22px;
+}
+
+.word-icon {
+    flex-shrink: 0;
+    width: 47px;
+    height: 51px;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background: #2875d7;
+    border-radius: 9px;
+    font-size: 24px;
+    font-weight: 800;
+    position: relative;
+}
+
+.word-icon::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 13px;
+    height: 13px;
+    background: #80b7ff;
+    border-radius: 0 8px 0 6px;
+}
+
+.card-heading-text {
+    min-width: 0;
+}
+
+.card-heading h2 {
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: -0.3px;
+}
+
+.card-heading p {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.format-badge {
+    margin-left: auto;
+    padding: 6px 9px;
+    color: var(--primary);
+    background: var(--primary-light);
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+
+/* =========================
+   5. Upload area
+========================= */
+
+.upload-area {
+    min-height: 250px;
+    padding: 27px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #fbfbff;
+    border: 2px dashed #d7d4f8;
+    border-radius: 15px;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.upload-area:hover,
+.upload-area.drag-over {
+    background: #f2f0ff;
+    border-color: var(--primary);
+}
+
+.upload-icon {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    background: #eeecff;
+    border-radius: 16px;
+}
+
+.upload-icon svg {
+    width: 31px;
+    height: 31px;
+}
+
+.upload-area h3 {
+    margin-top: 15px;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.upload-description {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.browse-button {
+    margin-top: 17px;
+    padding: 10px 18px;
+    color: var(--primary);
+    background: var(--white);
+    border: 1px solid #dcd9fa;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.browse-button:hover {
+    color: var(--white);
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.file-requirements {
+    margin-top: 15px;
+    color: #8991a4;
+    font-size: 11px;
+}
+
+
+/* =========================
+   6. Selected file
+========================= */
+
+.selected-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 13px;
+    background: #f7f8fc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.document-icon {
+    width: 42px;
+    height: 46px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    background: #2875d7;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.file-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.file-name {
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.file-size {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.remove-button {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    color: #70788b;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.remove-button:hover {
+    color: #d33d50;
+    border-color: #f1bfc5;
+}
+
+
+/* =========================
+   7. Status and convert button
+========================= */
+
+.status-message {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.status-message:empty {
+    display: none;
+}
+
+.status-message.error {
+    color: #c53042;
+}
+
+.status-message.success {
+    color: var(--success);
+}
+
+.convert-button {
+    width: 100%;
+    min-height: 49px;
+    margin-top: 18px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--white);
+    background: var(--primary);
+    border: none;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.convert-button:not(:disabled):hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.convert-button:disabled {
+    background: #a7a2e8;
+    cursor: not-allowed;
+}
+
+.privacy-note {
+    margin-top: 14px;
+    color: #7c8497;
+    font-size: 10px;
+    text-align: center;
+    line-height: 1.7;
+}
+
+
+/* =========================
+   8. Benefits
+========================= */
+
+.benefits {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 29px;
+}
+
+.benefit {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #697287;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.benefit-check {
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    color: var(--success);
+    background: #e1f6ed;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+
+/* =========================
+   9. How it works
+========================= */
+
+.how-it-works {
+    padding: 72px 8% 82px;
+    background: var(--white);
+    text-align: center;
+}
+
+.how-it-works h2 {
+    margin-top: 12px;
+    font-size: clamp(25px, 3.2vw, 35px);
+    line-height: 1.3;
+    letter-spacing: -1.1px;
+}
+
+.section-description {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.steps {
+    width: min(100%, 960px);
+    margin: 39px auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    text-align: left;
+}
+
+.step-card {
+    padding: 25px;
+    background: #fbfbfe;
+    border: 1px solid #eceef5;
+    border-radius: 15px;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    background: #eeecff;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.step-card h3 {
+    margin-top: 18px;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.step-card p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+
+/* =========================
+   10. Footer
+========================= */
+
+.footer {
+    padding: 25px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #f8f9fd;
+    border-top: 1px solid #eceef5;
+}
+
+.footer-brand {
+    font-size: 19px;
+}
+
+.footer-brand .brand-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 17px;
+}
+
+.footer p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* =========================
+   11. Responsive design
+========================= */
+
+@media (max-width: 760px) {
+    .navbar {
+        min-height: 68px;
+        padding: 0 5%;
+    }
+
+    .brand {
+        font-size: 20px;
+    }
+
+    .brand-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        font-size: 12px;
+    }
+
+    .secure-label {
+        display: none;
+    }
+
+    .hero {
+        padding-top: 48px;
+    }
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .converter-card {
+        padding: 20px;
+    }
+
+    .how-it-works {
+        padding: 58px 6%;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .step-card {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 440px) {
+    .navbar {
+        flex-wrap: wrap;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        gap: 10px;
+    }
+
+    .brand {
+        font-size: 19px;
+    }
+
+    .nav-links {
+        gap: 13px;
+    }
+
+    .hero {
+        padding: 38px 14px 50px;
+    }
+
+    .hero h1 {
+        font-size: 43px;
+    }
+
+    .hero-description {
+        font-size: 13px;
+    }
+
+    .converter-card {
+        padding: 15px;
+        margin-top: 27px;
+    }
+
+    .card-heading {
+        gap: 9px;
+    }
+
+    .word-icon {
+        width: 40px;
+        height: 45px;
+    }
+
+    .card-heading h2 {
+        font-size: 15px;
+    }
+
+    .card-heading p {
+        font-size: 10px;
+    }
+
+    .format-badge {
+        padding: 5px;
+        font-size: 9px;
+    }
+
+    .upload-area {
+        min-height: 230px;
+        padding: 20px 10px;
+    }
+
+    .benefits {
+        gap: 12px;
+    }
+
+    .footer {
+        padding: 22px 5%;
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .footer > * {
+        flex-basis: 100%;
+    }
+}

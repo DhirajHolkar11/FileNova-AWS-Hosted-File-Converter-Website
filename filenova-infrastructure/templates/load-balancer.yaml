@@ -1,0 +1,81 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - Internet-facing Application Load Balancer
+
+Resources:
+
+  FileNovaTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: filenova-backend-tg
+      VpcId: !ImportValue FileNova-VpcId
+      Protocol: HTTP
+      Port: 3000
+      TargetType: ip
+
+      HealthCheckEnabled: true
+      HealthCheckProtocol: HTTP
+      HealthCheckPort: traffic-port
+      HealthCheckPath: /api/health
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher:
+        HttpCode: '200'
+
+      Tags:
+        - Key: Name
+          Value: FileNova-Backend-TargetGroup
+
+  FileNovaLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: filenova-alb
+      Type: application
+      Scheme: internet-facing
+      IpAddressType: ipv4
+
+      Subnets:
+        - !ImportValue FileNova-PublicSubnet1Id
+        - !ImportValue FileNova-PublicSubnet2Id
+
+      SecurityGroups:
+        - !ImportValue FileNova-ALBSecurityGroupId
+
+      Tags:
+        - Key: Name
+          Value: FileNova-ALB
+
+  FileNovaHTTPListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref FileNovaLoadBalancer
+      Protocol: HTTP
+      Port: 80
+
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref FileNovaTargetGroup
+
+Outputs:
+
+  LoadBalancerArn:
+    Description: ARN of the FileNova Application Load Balancer
+    Value: !Ref FileNovaLoadBalancer
+    Export:
+      Name: FileNova-LoadBalancerArn
+
+  LoadBalancerDNSName:
+    Description: Public DNS name of the FileNova Load Balancer
+    Value: !GetAtt FileNovaLoadBalancer.DNSName
+
+  TargetGroupArn:
+    Description: ARN of the FileNova backend target group
+    Value: !Ref FileNovaTargetGroup
+    Export:
+      Name: FileNova-TargetGroupArn
+
+  HTTPListenerArn:
+    Description: ARN of the HTTP listener
+    Value: !Ref FileNovaHTTPListener

@@ -1,0 +1,40 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - Private Amazon ECR repository for the backend
+
+Resources:
+
+  FileNovaBackendRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: filenova-backend
+
+      # Encrypt images stored in the repository
+      EncryptionConfiguration:
+        EncryptionType: AES256
+
+      # Scan images for vulnerabilities when pushed
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+      # Prevent accidentally overwriting an existing image tag
+      ImageTagMutability: IMMUTABLE
+
+      Tags:
+        - Key: Name
+          Value: FileNova-Backend-Repository
+
+Outputs:
+  BackendRepositoryName:
+    Description: Name of the FileNova backend ECR repository
+    Value: !Ref FileNovaBackendRepository
+
+  BackendRepositoryUri:
+    Description: URI used to push and pull backend Docker images
+    Value: !GetAtt FileNovaBackendRepository.RepositoryUri
+    Export:
+      Name: FileNova-BackendRepositoryUri
+
+  BackendRepositoryArn:
+    Description: ARN of the FileNova backend ECR repository
+    Value: !GetAtt FileNovaBackendRepository.Arn

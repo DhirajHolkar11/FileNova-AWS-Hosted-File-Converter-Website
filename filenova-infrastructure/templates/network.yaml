@@ -1,0 +1,137 @@
+
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - VPC, Internet Gateway, and public subnets
+
+Parameters:
+  VpcCidr:
+    Type: String
+    Default: 10.0.0.0/16
+    Description: CIDR range for the FileNova VPC
+
+  PublicSubnet1Cidr:
+    Type: String
+    Default: 10.0.1.0/24
+    Description: CIDR range for public subnet 1
+
+  PublicSubnet2Cidr:
+    Type: String
+    Default: 10.0.2.0/24
+    Description: CIDR range for public subnet 2
+
+Resources:
+
+  # Main virtual network
+  FileNovaVPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: FileNova-VPC
+
+  # Internet Gateway
+  FileNovaInternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: FileNova-InternetGateway
+
+  # Attach Internet Gateway to VPC
+  FileNovaInternetGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref FileNovaVPC
+      InternetGatewayId: !Ref FileNovaInternetGateway
+
+  # Public subnet in Availability Zone 1
+  FileNovaPublicSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref FileNovaVPC
+      CidrBlock: !Ref PublicSubnet1Cidr
+      AvailabilityZone: !Select
+        - 0
+        - !GetAZs ''
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: FileNova-Public-Subnet-1
+
+  # Public subnet in Availability Zone 2
+  FileNovaPublicSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref FileNovaVPC
+      CidrBlock: !Ref PublicSubnet2Cidr
+      AvailabilityZone: !Select
+        - 1
+        - !GetAZs ''
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: FileNova-Public-Subnet-2
+
+  # Public route table
+  FileNovaPublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref FileNovaVPC
+      Tags:
+        - Key: Name
+          Value: FileNova-Public-RouteTable
+
+  # Route internet-bound traffic through the Internet Gateway
+  FileNovaInternetRoute:
+    Type: AWS::EC2::Route
+    DependsOn: FileNovaInternetGatewayAttachment
+    Properties:
+      RouteTableId: !Ref FileNovaPublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref FileNovaInternetGateway
+
+  # Associate public subnet 1 with the public route table
+  FileNovaPublicSubnet1RouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref FileNovaPublicSubnet1
+      RouteTableId: !Ref FileNovaPublicRouteTable
+
+  # Associate public subnet 2 with the public route table
+  FileNovaPublicSubnet2RouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref FileNovaPublicSubnet2
+      RouteTableId: !Ref FileNovaPublicRouteTable
+
+Outputs:
+  VpcId:
+    Description: ID of the FileNova VPC
+    Value: !Ref FileNovaVPC
+    Export:
+      Name: FileNova-VpcId
+
+  InternetGatewayId:
+    Description: ID of the FileNova Internet Gateway
+    Value: !Ref FileNovaInternetGateway
+
+  PublicSubnet1Id:
+    Description: ID of public subnet 1
+    Value: !Ref FileNovaPublicSubnet1
+    Export:
+      Name: FileNova-PublicSubnet1Id
+
+  PublicSubnet2Id:
+    Description: ID of public subnet 2
+    Value: !Ref FileNovaPublicSubnet2
+    Export:
+      Name: FileNova-PublicSubnet2Id
+
+  PublicSubnetIds:
+    Description: Comma-separated IDs of both public subnets
+    Value: !Join
+      - ','
+      - - !Ref FileNovaPublicSubnet1
+        - !Ref FileNovaPublicSubnet2
