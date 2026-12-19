@@ -1,0 +1,50 @@
+
+name: FileNova Frontend Deployment
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'filenova-frontend/**'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ap-south-1
+  S3_BUCKET: filenova-frontend-filenovafrontendbucket-6lwxtrhpugec
+  CLOUDFRONT_DISTRIBUTION_ID: EK1LU5VSBZX6L
+
+jobs:
+  deploy:
+    name: Deploy Frontend to S3 and CloudFront
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::274703560582:role/FileNova-GitHubActions-DeployRole
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: FileNovaFrontendDeployment
+
+      - name: Upload frontend files to S3
+        run: |
+          aws s3 sync ./filenova-frontend s3://${S3_BUCKET} --delete
+
+          echo "Frontend files uploaded successfully."
+
+      - name: Invalidate CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*"
+
+          echo "CloudFront invalidation requested successfully."
