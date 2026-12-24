@@ -1,0 +1,250 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: FileNova - Parent CloudFormation template orchestrating all infrastructure
+  stacks
+Parameters:
+  VpcCidr:
+    Type: String
+    Default: 10.0.0.0/16
+  PublicSubnet1Cidr:
+    Type: String
+    Default: 10.0.1.0/24
+  PublicSubnet2Cidr:
+    Type: String
+    Default: 10.0.2.0/24
+  BackendPort:
+    Type: Number
+    Default: 3000
+  BackendImageTag:
+    Type: String
+    Default: initial
+    Description: Initial image tag used by the ECS task definition
+  DesiredCount:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: Number of ECS backend tasks to run
+  GitHubOIDCSubject:
+    Type: String
+    Default: repo:DhirajHolkar11@143429479/FileNova-AWS-Hosted-File-Converter-Website@1503224419:ref:refs/heads/main
+Resources:
+  NetworkStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/5488714f0e9913d01c966669561e2c07.template
+      Parameters:
+        VpcCidr:
+          Ref: VpcCidr
+        PublicSubnet1Cidr:
+          Ref: PublicSubnet1Cidr
+        PublicSubnet2Cidr:
+          Ref: PublicSubnet2Cidr
+  SecurityStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/add18d23aeff22020351a935c6cd6c7e.template
+      Parameters:
+        VpcId:
+          Fn::GetAtt:
+          - NetworkStack
+          - Outputs.VpcId
+        BackendPort:
+          Ref: BackendPort
+  IAMStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/a64af02bf8e318a9853e83624820bc2a.template
+  ECRStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/7834de2adfdce13828c73bc5df6a46b6.template
+  LoadBalancerStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/be5b60677237740129ddecadc208bdcc.template
+      Parameters:
+        VpcId:
+          Fn::GetAtt:
+          - NetworkStack
+          - Outputs.VpcId
+        PublicSubnet1Id:
+          Fn::GetAtt:
+          - NetworkStack
+          - Outputs.PublicSubnet1Id
+        PublicSubnet2Id:
+          Fn::GetAtt:
+          - NetworkStack
+          - Outputs.PublicSubnet2Id
+        ALBSecurityGroupId:
+          Fn::GetAtt:
+          - SecurityStack
+          - Outputs.ALBSecurityGroupId
+        BackendPort:
+          Ref: BackendPort
+  ComputeStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/45e7255e7b441a5c97b0d005d8491154.template
+      Parameters:
+        ExecutionRoleArn:
+          Fn::GetAtt:
+          - IAMStack
+          - Outputs.ECSTaskExecutionRoleArn
+        BackendImageUri:
+          Fn::Join:
+          - ''
+          - - Fn::GetAtt:
+              - ECRStack
+              - Outputs.BackendRepositoryUri
+            - ':'
+            - Ref: BackendImageTag
+        PublicSubnet1Id:
+          Fn::GetAtt:
+          - NetworkStack
+          - Outputs.PublicSubnet1Id
+        PublicSubnet2Id:
+          Fn::GetAtt:
+          - NetworkStack
+          - Outputs.PublicSubnet2Id
+        BackendSecurityGroupId:
+          Fn::GetAtt:
+          - SecurityStack
+          - Outputs.BackendSecurityGroupId
+        TargetGroupArn:
+          Fn::GetAtt:
+          - LoadBalancerStack
+          - Outputs.TargetGroupArn
+        BackendPort:
+          Ref: BackendPort
+        DesiredCount:
+          Ref: DesiredCount
+  FrontendStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/febdaa7cb68234b102d7144080577750.template
+      Parameters:
+        LoadBalancerDNSName:
+          Fn::GetAtt:
+          - LoadBalancerStack
+          - Outputs.LoadBalancerDNSName
+  GitHubActionsIAMStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/b6db9c7a0bed561b65b72c5971727b2c.template
+      Parameters:
+        GitHubOIDCSubject:
+          Ref: GitHubOIDCSubject
+        ECRRepositoryName:
+          Fn::GetAtt:
+          - ECRStack
+          - Outputs.BackendRepositoryName
+        ECSClusterName:
+          Fn::GetAtt:
+          - ComputeStack
+          - Outputs.ECSClusterName
+        ECSServiceName:
+          Fn::GetAtt:
+          - ComputeStack
+          - Outputs.ECSServiceName
+        ECSTaskExecutionRoleName:
+          Fn::GetAtt:
+          - IAMStack
+          - Outputs.ECSTaskExecutionRoleName
+        FrontendBucketName:
+          Fn::GetAtt:
+          - FrontendStack
+          - Outputs.FrontendBucketName
+        CloudFrontDistributionId:
+          Fn::GetAtt:
+          - FrontendStack
+          - Outputs.CloudFrontDistributionId
+Outputs:
+  VpcId:
+    Description: FileNova VPC ID
+    Value:
+      Fn::GetAtt:
+      - NetworkStack
+      - Outputs.VpcId
+  PublicSubnet1Id:
+    Description: First public subnet ID
+    Value:
+      Fn::GetAtt:
+      - NetworkStack
+      - Outputs.PublicSubnet1Id
+  PublicSubnet2Id:
+    Description: Second public subnet ID
+    Value:
+      Fn::GetAtt:
+      - NetworkStack
+      - Outputs.PublicSubnet2Id
+  BackendRepositoryName:
+    Description: ECR repository name
+    Value:
+      Fn::GetAtt:
+      - ECRStack
+      - Outputs.BackendRepositoryName
+  BackendRepositoryUri:
+    Description: ECR repository URI
+    Value:
+      Fn::GetAtt:
+      - ECRStack
+      - Outputs.BackendRepositoryUri
+  ECSTaskExecutionRoleArn:
+    Description: ECS task execution role ARN
+    Value:
+      Fn::GetAtt:
+      - IAMStack
+      - Outputs.ECSTaskExecutionRoleArn
+  ECSTaskExecutionRoleName:
+    Description: ECS task execution role name
+    Value:
+      Fn::GetAtt:
+      - IAMStack
+      - Outputs.ECSTaskExecutionRoleName
+  LoadBalancerDNSName:
+    Description: Application Load Balancer DNS name
+    Value:
+      Fn::GetAtt:
+      - LoadBalancerStack
+      - Outputs.LoadBalancerDNSName
+  TargetGroupArn:
+    Description: Backend target group ARN
+    Value:
+      Fn::GetAtt:
+      - LoadBalancerStack
+      - Outputs.TargetGroupArn
+  ECSClusterName:
+    Description: ECS cluster name
+    Value:
+      Fn::GetAtt:
+      - ComputeStack
+      - Outputs.ECSClusterName
+  ECSServiceName:
+    Description: ECS service name
+    Value:
+      Fn::GetAtt:
+      - ComputeStack
+      - Outputs.ECSServiceName
+  FrontendBucketName:
+    Description: Frontend S3 bucket name
+    Value:
+      Fn::GetAtt:
+      - FrontendStack
+      - Outputs.FrontendBucketName
+  CloudFrontDistributionId:
+    Description: CloudFront distribution ID
+    Value:
+      Fn::GetAtt:
+      - FrontendStack
+      - Outputs.CloudFrontDistributionId
+  CloudFrontDomainName:
+    Description: Public FileNova website domain
+    Value:
+      Fn::GetAtt:
+      - FrontendStack
+      - Outputs.CloudFrontDomainName
+  GitHubActionsDeployRoleArn:
+    Description: IAM role ARN used by GitHub Actions
+    Value:
+      Fn::GetAtt:
+      - GitHubActionsIAMStack
+      - Outputs.GitHubActionsDeployRoleArn

@@ -1,17 +1,50 @@
-
 AWSTemplateFormatVersion: '2010-09-09'
 Description: FileNova - ECS Fargate backend and CloudWatch logging
 
+Parameters:
+  ExecutionRoleArn:
+    Type: String
+    Description: ARN of the ECS task execution role
+
+  BackendImageUri:
+    Type: String
+    Description: Full ECR image URI for the backend container
+
+  PublicSubnet1Id:
+    Type: AWS::EC2::Subnet::Id
+    Description: First public subnet
+
+  PublicSubnet2Id:
+    Type: AWS::EC2::Subnet::Id
+    Description: Second public subnet
+
+  BackendSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Security group for the backend
+
+  TargetGroupArn:
+    Type: String
+    Description: ARN of the ALB target group
+
+  BackendPort:
+    Type: Number
+    Default: 3000
+    Description: Port on which the Node.js backend listens
+
+  DesiredCount:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: Number of backend tasks to run
+
 Resources:
 
-  # CloudWatch log group for backend container logs
   FileNovaLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: /ecs/filenova-backend
       RetentionInDays: 7
 
-  # ECS cluster
   FileNovaECSCluster:
     Type: AWS::ECS::Cluster
     Properties:
@@ -20,7 +53,6 @@ Resources:
         - Key: Name
           Value: FileNova-ECS-Cluster
 
-  # ECS task definition
   FileNovaTaskDefinition:
     Type: AWS::ECS::TaskDefinition
     Properties:
@@ -35,15 +67,15 @@ Resources:
         CpuArchitecture: X86_64
         OperatingSystemFamily: LINUX
 
-      ExecutionRoleArn: !ImportValue FileNova-ECSTaskExecutionRoleArn
+      ExecutionRoleArn: !Ref ExecutionRoleArn
 
       ContainerDefinitions:
         - Name: filenova-backend
-          Image: 274703560582.dkr.ecr.ap-south-1.amazonaws.com/filenova-backend:v1
+          Image: !Ref BackendImageUri
           Essential: true
 
           PortMappings:
-            - ContainerPort: 3000
+            - ContainerPort: !Ref BackendPort
               Protocol: tcp
 
           LogConfiguration:
@@ -57,7 +89,6 @@ Resources:
         - Key: Name
           Value: FileNova-Backend-TaskDefinition
 
-  # ECS Fargate service
   FileNovaECSService:
     Type: AWS::ECS::Service
     Properties:
@@ -67,7 +98,7 @@ Resources:
 
       LaunchType: FARGATE
       PlatformVersion: LATEST
-      DesiredCount: 1
+      DesiredCount: !Ref DesiredCount
 
       HealthCheckGracePeriodSeconds: 90
 
@@ -82,15 +113,15 @@ Resources:
         AwsvpcConfiguration:
           AssignPublicIp: ENABLED
           Subnets:
-            - !ImportValue FileNova-PublicSubnet1Id
-            - !ImportValue FileNova-PublicSubnet2Id
+            - !Ref PublicSubnet1Id
+            - !Ref PublicSubnet2Id
           SecurityGroups:
-            - !ImportValue FileNova-BackendSecurityGroupId
+            - !Ref BackendSecurityGroupId
 
       LoadBalancers:
         - ContainerName: filenova-backend
-          ContainerPort: 3000
-          TargetGroupArn: !ImportValue FileNova-TargetGroupArn
+          ContainerPort: !Ref BackendPort
+          TargetGroupArn: !Ref TargetGroupArn
 
       EnableECSManagedTags: true
 

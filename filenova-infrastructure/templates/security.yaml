@@ -14,7 +14,6 @@ Parameters:
 
 Resources:
 
-  # Security group for the Application Load Balancer
   FileNovaALBSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -30,7 +29,6 @@ Resources:
         - Key: Name
           Value: FileNova-ALB-SecurityGroup
 
-  # Security group for the Node.js backend
   FileNovaBackendSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -50,11 +48,7 @@ Outputs:
   ALBSecurityGroupId:
     Description: Security group ID for the Application Load Balancer
     Value: !GetAtt FileNovaALBSecurityGroup.GroupId
-    Export:
-      Name: FileNova-ALBSecurityGroupId
 
   BackendSecurityGroupId:
     Description: Security group ID for the backend
     Value: !GetAtt FileNovaBackendSecurityGroup.GroupId
-    Export:
-      Name: FileNova-BackendSecurityGroupId

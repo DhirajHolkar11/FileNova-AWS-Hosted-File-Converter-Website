@@ -32,8 +32,6 @@ Outputs:
   BackendRepositoryUri:
     Description: URI used to push and pull backend Docker images
     Value: !GetAtt FileNovaBackendRepository.RepositoryUri
-    Export:
-      Name: FileNova-BackendRepositoryUri
 
   BackendRepositoryArn:
     Description: ARN of the FileNova backend ECR repository

@@ -1,32 +1,47 @@
-
 AWSTemplateFormatVersion: '2010-09-09'
-Description: FileNova - Internet-facing Application Load Balancer
+Description: FileNova - Application Load Balancer and target group
+
+Parameters:
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: ID of the FileNova VPC
+
+  PublicSubnet1Id:
+    Type: AWS::EC2::Subnet::Id
+    Description: First public subnet
+
+  PublicSubnet2Id:
+    Type: AWS::EC2::Subnet::Id
+    Description: Second public subnet
+
+  ALBSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: Security group for the Application Load Balancer
+
+  BackendPort:
+    Type: Number
+    Default: 3000
+    Description: Port on which the Node.js backend listens
 
 Resources:
 
   FileNovaTargetGroup:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
     Properties:
-      Name: filenova-backend-tg
-      VpcId: !ImportValue FileNova-VpcId
+      Name: filenova-target-group
+      VpcId: !Ref VpcId
       Protocol: HTTP
-      Port: 3000
+      Port: !Ref BackendPort
       TargetType: ip
-
       HealthCheckEnabled: true
       HealthCheckProtocol: HTTP
-      HealthCheckPort: traffic-port
       HealthCheckPath: /api/health
-      HealthCheckIntervalSeconds: 30
-      HealthCheckTimeoutSeconds: 5
-      HealthyThresholdCount: 2
-      UnhealthyThresholdCount: 3
+      HealthCheckPort: traffic-port
       Matcher:
         HttpCode: '200'
-
       Tags:
         - Key: Name
-          Value: FileNova-Backend-TargetGroup
+          Value: FileNova-TargetGroup
 
   FileNovaLoadBalancer:
     Type: AWS::ElasticLoadBalancingV2::LoadBalancer
@@ -35,14 +50,11 @@ Resources:
       Type: application
       Scheme: internet-facing
       IpAddressType: ipv4
-
       Subnets:
-        - !ImportValue FileNova-PublicSubnet1Id
-        - !ImportValue FileNova-PublicSubnet2Id
-
+        - !Ref PublicSubnet1Id
+        - !Ref PublicSubnet2Id
       SecurityGroups:
-        - !ImportValue FileNova-ALBSecurityGroupId
-
+        - !Ref ALBSecurityGroupId
       Tags:
         - Key: Name
           Value: FileNova-ALB
@@ -51,30 +63,24 @@ Resources:
     Type: AWS::ElasticLoadBalancingV2::Listener
     Properties:
       LoadBalancerArn: !Ref FileNovaLoadBalancer
-      Protocol: HTTP
       Port: 80
-
+      Protocol: HTTP
       DefaultActions:
         - Type: forward
           TargetGroupArn: !Ref FileNovaTargetGroup
 
 Outputs:
-
   LoadBalancerArn:
     Description: ARN of the FileNova Application Load Balancer
     Value: !Ref FileNovaLoadBalancer
-    Export:
-      Name: FileNova-LoadBalancerArn
 
   LoadBalancerDNSName:
-    Description: Public DNS name of the FileNova Load Balancer
+    Description: DNS name of the FileNova Application Load Balancer
     Value: !GetAtt FileNovaLoadBalancer.DNSName
 
   TargetGroupArn:
     Description: ARN of the FileNova backend target group
     Value: !Ref FileNovaTargetGroup
-    Export:
-      Name: FileNova-TargetGroupArn
 
   HTTPListenerArn:
     Description: ARN of the HTTP listener

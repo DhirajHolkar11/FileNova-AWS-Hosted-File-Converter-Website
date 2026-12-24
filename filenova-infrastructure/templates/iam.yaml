@@ -31,8 +31,6 @@ Outputs:
   ECSTaskExecutionRoleArn:
     Description: ARN of the ECS task execution role
     Value: !GetAtt FileNovaECSTaskExecutionRole.Arn
-    Export:
-      Name: FileNova-ECSTaskExecutionRoleArn
 
   ECSTaskExecutionRoleName:
     Description: Name of the ECS task execution role

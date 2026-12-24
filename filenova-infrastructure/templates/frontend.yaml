@@ -1,10 +1,13 @@
-
 AWSTemplateFormatVersion: '2010-09-09'
 Description: FileNova - Private S3 frontend hosting and CloudFront distribution
 
+Parameters:
+  LoadBalancerDNSName:
+    Type: String
+    Description: DNS name of the FileNova Application Load Balancer
+
 Resources:
 
-  # Private S3 bucket for frontend files
   FileNovaFrontendBucket:
     Type: AWS::S3::Bucket
     Properties:
@@ -21,7 +24,6 @@ Resources:
         - Key: Name
           Value: FileNova-Frontend-Bucket
 
-  # CloudFront Origin Access Control
   FileNovaOriginAccessControl:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
@@ -32,7 +34,6 @@ Resources:
         SigningProtocol: sigv4
         OriginAccessControlOriginType: s3
 
-  # CloudFront distribution
   FileNovaCloudFrontDistribution:
     Type: AWS::CloudFront::Distribution
     Properties:
@@ -51,7 +52,7 @@ Resources:
             OriginAccessControlId: !Ref FileNovaOriginAccessControl
 
           - Id: FileNovaALBOrigin
-            DomainName: filenova-alb-1597376573.ap-south-1.elb.amazonaws.com
+            DomainName: !Ref LoadBalancerDNSName
             CustomOriginConfig:
               HTTPPort: 80
               HTTPSPort: 443
@@ -105,7 +106,6 @@ Resources:
         ViewerCertificate:
           CloudFrontDefaultCertificate: true
 
-  # Allow CloudFront to read the private frontend bucket
   FileNovaFrontendBucketPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:

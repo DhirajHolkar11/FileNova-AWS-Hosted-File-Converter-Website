@@ -16,8 +16,7 @@ permissions:
 
 env:
   AWS_REGION: ap-south-1
-  S3_BUCKET: filenova-frontend-filenovafrontendbucket-6lwxtrhpugec
-  CLOUDFRONT_DISTRIBUTION_ID: EK1LU5VSBZX6L
+  STACK_NAME: filenova-main
 
 jobs:
   deploy:
@@ -34,6 +33,33 @@ jobs:
           role-to-assume: arn:aws:iam::274703560582:role/FileNova-GitHubActions-DeployRole
           aws-region: ${{ env.AWS_REGION }}
           role-session-name: FileNovaFrontendDeployment
+
+      - name: Retrieve infrastructure outputs
+        run: |
+          S3_BUCKET=$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='FrontendBucketName'].OutputValue | [0]" \
+            --output text)
+
+          CLOUDFRONT_DISTRIBUTION_ID=$(aws cloudformation describe-stacks \
+            --stack-name "$STACK_NAME" \
+            --query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue | [0]" \
+            --output text)
+
+          if [ -z "$S3_BUCKET" ] || [ "$S3_BUCKET" = "None" ]; then
+            echo "ERROR: Could not retrieve frontend S3 bucket."
+            exit 1
+          fi
+
+          if [ -z "$CLOUDFRONT_DISTRIBUTION_ID" ] || [ "$CLOUDFRONT_DISTRIBUTION_ID" = "None" ]; then
+            echo "ERROR: Could not retrieve CloudFront distribution ID."
+            exit 1
+          fi
+
+          echo "S3_BUCKET=$S3_BUCKET" >> "$GITHUB_ENV"
+          echo "CLOUDFRONT_DISTRIBUTION_ID=$CLOUDFRONT_DISTRIBUTION_ID" >> "$GITHUB_ENV"
+
+          echo "Retrieved infrastructure outputs successfully."
 
       - name: Upload frontend files to S3
         run: |

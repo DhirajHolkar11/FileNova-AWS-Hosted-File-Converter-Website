@@ -2,6 +2,36 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: FileNova - IAM deployment role for GitHub Actions using OIDC
 
+Parameters:
+  GitHubOIDCSubject:
+    Type: String
+    Default: 'repo:DhirajHolkar11@143429479/FileNova-AWS-Hosted-File-Converter-Website@1503224419:ref:refs/heads/main'
+    Description: GitHub OIDC subject allowed to assume this role
+
+  ECRRepositoryName:
+    Type: String
+    Description: Name of the backend ECR repository
+
+  ECSClusterName:
+    Type: String
+    Description: Name of the ECS cluster
+
+  ECSServiceName:
+    Type: String
+    Description: Name of the ECS service
+
+  ECSTaskExecutionRoleName:
+    Type: String
+    Description: Name of the ECS task execution role
+
+  FrontendBucketName:
+    Type: String
+    Description: Name of the frontend S3 bucket
+
+  CloudFrontDistributionId:
+    Type: String
+    Description: ID of the CloudFront distribution
+
 Resources:
 
   FileNovaGitHubActionsDeployRole:
@@ -20,11 +50,10 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: repo:DhirajHolkar11@143429479/FileNova-AWS-Hosted-File-Converter-Website@1503224419:ref:refs/heads/main
+                token.actions.githubusercontent.com:sub: !Ref GitHubOIDCSubject
 
       Policies:
 
-        # Permissions to push Docker images to ECR
         - PolicyName: FileNova-ECR-Push
           PolicyDocument:
             Version: '2012-10-17'
@@ -42,9 +71,8 @@ Resources:
                   - ecr:PutImage
                   - ecr:UploadLayerPart
                   - ecr:BatchGetImage
-                Resource: arn:aws:ecr:ap-south-1:274703560582:repository/filenova-backend
+                Resource: !Sub arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${ECRRepositoryName}
 
-        # Permissions to deploy the backend to ECS
         - PolicyName: FileNova-ECS-Deploy
           PolicyDocument:
             Version: '2012-10-17'
@@ -59,17 +87,16 @@ Resources:
                 Action:
                   - ecs:DescribeServices
                   - ecs:UpdateService
-                Resource: arn:aws:ecs:ap-south-1:274703560582:service/filenova-cluster/filenova-backend-service
+                Resource: !Sub arn:${AWS::Partition}:ecs:${AWS::Region}:${AWS::AccountId}:service/${ECSClusterName}/${ECSServiceName}
 
               - Effect: Allow
                 Action:
                   - iam:PassRole
-                Resource: arn:aws:iam::274703560582:role/FileNova-ECSTaskExecutionRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${ECSTaskExecutionRoleName}
                 Condition:
                   StringEquals:
                     iam:PassedToService: ecs-tasks.amazonaws.com
 
-        # Permissions to publish frontend files to S3
         - PolicyName: FileNova-S3-Deploy
           PolicyDocument:
             Version: '2012-10-17'
@@ -78,15 +105,14 @@ Resources:
                 Action:
                   - s3:ListBucket
                   - s3:GetBucketLocation
-                Resource: arn:aws:s3:::filenova-frontend-filenovafrontendbucket-6lwxtrhpugec
+                Resource: !Sub arn:${AWS::Partition}:s3:::${FrontendBucketName}
 
               - Effect: Allow
                 Action:
                   - s3:PutObject
                   - s3:DeleteObject
-                Resource: arn:aws:s3:::filenova-frontend-filenovafrontendbucket-6lwxtrhpugec/*
+                Resource: !Sub arn:${AWS::Partition}:s3:::${FrontendBucketName}/*
 
-        # Permission to invalidate the CloudFront cache
         - PolicyName: FileNova-CloudFront-Invalidation
           PolicyDocument:
             Version: '2012-10-17'
@@ -94,7 +120,16 @@ Resources:
               - Effect: Allow
                 Action:
                   - cloudfront:CreateInvalidation
-                Resource: arn:aws:cloudfront::274703560582:distribution/EK1LU5VSBZX6L
+                Resource: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistributionId}
+
+        - PolicyName: FileNova-CloudFormation-Read
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/filenova-main/*
 
       Tags:
         - Key: Name
