@@ -129,7 +129,7 @@ Resources:
   GitHubActionsIAMStack:
     Type: AWS::CloudFormation::Stack
     Properties:
-      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/b6db9c7a0bed561b65b72c5971727b2c.template
+      TemplateURL: https://s3.ap-south-1.amazonaws.com/filenova-bootstrap-deploymentartifactsbucket-ymn1p7tkmlnz/2c583fc887f83438b0c1586743a192a4.template
       Parameters:
         GitHubOIDCSubject:
           Ref: GitHubOIDCSubject
