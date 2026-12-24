@@ -4,6 +4,3 @@ npm-debug.log*
 .env.*
 !.env.example
 coverage/
-
-
-# nn
